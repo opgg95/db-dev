@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이름 입력 페이지</title>
+</head>
+<body>
+    이름
+    <input type="text" id="nameInput">
+    <button id="submitBtn"> 입력 </button>
+    <p>당신이 입력한 이름 <span id="resultName">________</span>입니다.</p>
+
+    <script>
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.addEventListener("click", function(){
+            const currentName = nameInput.value // 변수에 입력한 이름을 저장
+            if (currentName !== "") {
+                resultName.innerText= currentName;
+            } else{
+                //resultName.innerText= ___________;
+                alert("이름을 입력해 주세요!");
+            }
+        })
+    </script>
+</body>
+</html>

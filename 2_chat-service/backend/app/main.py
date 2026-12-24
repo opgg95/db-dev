@@ -6,7 +6,8 @@
 
 from fastapi import FastAPI
 
-app = FastAPI(title="chat-service", version="0.1.0")
+app = FastAPI(title="chat-service", version="0.1.0",
+              swagger_ui_parameters={"displayRequestDuration": True})
 
 
 # 주의: 라우터는 실습 4와 실습 6에서 하나씩 등록한다.

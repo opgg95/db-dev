@@ -72,19 +72,46 @@ def create_message(conversation_id: UUID, payload:MessageCreate):
         }
     ).execute()
 
-
+    #캐시 무효화
+    r.delete(_messages_cache_key(conversation_id))
     return result.data[0]
 
 # TODO 4. GET "/{conversation_id}/messages" — 메시지 목록
 #   · 대화가 없으면 404
 #   · .order("created_at", desc=False)
+
+import json
+
+from app.redis_client import r
+MESSAGES_CACHE_TTL_SECONDS = 300
+
+def _messages_cache_key(conversation_id: UUID) -> str:
+    m_cache_key = f"messages:{conversation_id}" #레디스의 메시지키
+    return m_cache_key
+
+
 @router.get("/{conversation_id/messages}", response_model=list[MessageOut])
-def list_messages(conversation_id: UUID):
-    # select * from conversations where id = conversation_id
+def list_messages(conversation_id: UUID, limit=20, offset: int=0):
+    # 캐시 검색
+    cache_key= _messages_cache_key(conversation_id)
+    cached = r.get(cache_key) #캐시에서 꺼낸 값은 str
+
+    # 캐시 hit
+    if cached:
+        return json.loads(cached) # str -> object
+    
+    # 캐시 miss
+    # 메시지 목록 조회    
     conversation = supabase.table('conversations').select('id').eq('id', conversation_id).execute()
-    # 있으면 messages select
     if conversation.data :
-        result = supabase.table('messages').select('*').eq('conversation_id',conversation_id).order('created_at', desc=False).execute()
+        result = (supabase.table('messages')
+        .select('*')
+        .eq('conversation_id',conversation_id)
+        .order('created_at', desc=False)
+        .execute())
+
+    #캐시 저장
+        r.set(cache_key, json.dumps(result.data), ex=MESSAGES_CACHE_TTL_SECONDS)
         return result.data
     
     # 없으면 
